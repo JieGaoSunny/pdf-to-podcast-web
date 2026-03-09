@@ -30,12 +30,17 @@ export default function UploadForm({
         body: formData,
       });
 
-      if (!res.ok) throw new Error("上传失败");
-
       const data = await res.json();
-      onUploaded(data.book_id);
-    } catch {
-      setError("上传失败，请重试");
+
+      if (!res.ok) throw new Error(data.detail || "上传失败");
+
+      if (data.book_id) {
+        onUploaded(data.book_id);
+      } else {
+        throw new Error("未获取到 book_id");
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "上传失败，请重试");
     } finally {
       setLoading(false);
     }
